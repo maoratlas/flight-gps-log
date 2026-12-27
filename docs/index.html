@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GPS Log">
+<meta name="robots" content="noindex">
+<title>לוג GPS לטיסה</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>לוג GPS</h1>
+  <p id="offline" role="status">בודק מוכנות לאופליין…</p>
+</header>
+
+<p id="problem" role="alert" hidden></p>
+
+<section id="setup">
+  <label for="details">פרטי טיסה</label>
+  <input id="details" placeholder="דגם מטוס, מושב, חלון או מעבר" autocomplete="off">
+  <button id="start" class="primary">התחלת הקלטה</button>
+</section>
+
+<section id="live" hidden>
+  <p id="position" dir="ltr">–</p>
+  <p id="quality" dir="ltr"></p>
+  <p id="silence" role="status">ממתין למיקום ראשון</p>
+  <p id="screen" role="status"></p>
+  <button id="manual" class="primary">משיכת מיקום עכשיו</button>
+  <button id="stop">עצירה</button>
+</section>
+
+<section id="log-section" hidden>
+  <h2>לוג <span id="count"></span></h2>
+  <ol id="log" dir="ltr"></ol>
+</section>
+
+<section id="saved" hidden>
+  <h2>הקלטות שמורות</h2>
+  <ul id="sessions"></ul>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

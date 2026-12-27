@@ -1,0 +1,33 @@
+:root { color-scheme: dark; --muted: #a0a7b0; --line: #2b3036; --accent: #3d8bfd; --bad: #ff8a80; --good: #7ddc9a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto; max-width: 640px; background: #000; color: #f2f4f6;
+  font: 17px/1.4 -apple-system, system-ui, sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 28px 0 8px; }
+p { margin: 0; }
+#offline, #screen { font-size: 14px; color: var(--muted); }
+.good { color: var(--good) !important; }
+.bad { color: var(--bad) !important; }
+#problem { margin-top: 12px; padding: 12px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
+section { margin-top: 20px; }
+label { display: block; margin-bottom: 6px; }
+input, button { width: 100%; font: inherit; border-radius: 12px; min-height: 50px; padding: 10px 14px; }
+input { background: #14171a; color: inherit; border: 1px solid var(--line); margin-bottom: 12px; }
+button { background: #1d2126; color: inherit; border: 1px solid var(--line); margin-top: 10px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #00122e; font-weight: 600; }
+button:disabled { opacity: .5; }
+#position { font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#position, #quality, #silence, #screen { text-align: center; }
+#quality { color: var(--muted); font-variant-numeric: tabular-nums; }
+#silence { margin-top: 8px; }
+#count { color: var(--muted); font-weight: 400; }
+#log { list-style: none; margin: 0; padding: 0; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+#log li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#sessions { list-style: none; margin: 0; padding: 0; }
+#sessions li { padding: 10px 0; border-top: 1px solid var(--line); }
+#sessions small { color: var(--muted); display: block; }
