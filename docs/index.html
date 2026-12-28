@@ -17,6 +17,7 @@
 <body>
 <header>
   <h1>לוג GPS</h1>
+  <p id="version"></p>
   <p id="offline" role="status">בודק מוכנות לאופליין…</p>
 </header>
 
@@ -34,6 +35,7 @@
   <p id="silence" role="status">ממתין למיקום ראשון</p>
   <p id="screen" role="status"></p>
   <button id="manual" class="primary">משיכת מיקום עכשיו</button>
+  <button id="dark">מסך שחור לחיסכון בסוללה</button>
   <button id="stop">עצירה</button>
 </section>
 
@@ -46,6 +48,8 @@
   <h2>הקלטות שמורות</h2>
   <ul id="sessions"></ul>
 </section>
+
+<div id="black" hidden><p id="peek"></p></div>
 
 <script type="module" src="app.js"></script>
 </body>

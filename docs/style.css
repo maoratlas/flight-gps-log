@@ -10,7 +10,7 @@ header { display: flex; justify-content: space-between; align-items: baseline; g
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 17px; margin: 28px 0 8px; }
 p { margin: 0; }
-#offline, #screen { font-size: 14px; color: var(--muted); }
+#offline, #screen, #version { font-size: 14px; color: var(--muted); }
 .good { color: var(--good) !important; }
 .bad { color: var(--bad) !important; }
 #problem { margin-top: 12px; padding: 12px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
@@ -31,3 +31,10 @@ button:disabled { opacity: .5; }
 #sessions { list-style: none; margin: 0; padding: 0; }
 #sessions li { padding: 10px 0; border-top: 1px solid var(--line); }
 #sessions small { color: var(--muted); display: block; }
+body.is-dark { overflow: hidden; }
+#black {
+  position: fixed; inset: 0; z-index: 10; background: #000; color: #777;
+  display: grid; place-items: center; text-align: center; padding: 24px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+#peek { white-space: pre-line; }

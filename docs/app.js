@@ -1,10 +1,13 @@
 import { CSV_HEADER, csvLine, fixFrom, hasChanged } from "./record.js";
 import { addRecord, allSessions, recordsOf, saveSession } from "./store.js";
 
+const VERSION = "2";               // keep the same as VERSION in sw.js
 const GAP_SECONDS = 10;            // a "gap" line for every 10 silent seconds
 const RESUBSCRIBE_SECONDS = 300;   // renew the subscription after 5 silent minutes
 const MANUAL_TIMEOUT_MS = 30_000;
 const ROWS_ON_SCREEN = 100;
+const DOUBLE_TAP_MS = 400;
+const PEEK_MS = 2000;
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,6 +20,8 @@ let lastSubscribedAt = 0;
 let loggedGap = 0;
 let recordCount = 0;
 let wakeLock = null;
+let isDark = false;
+let undrawnRecords = [];           // rows that arrived while the screen was black
 
 // ---------- Recording ----------
 
@@ -38,7 +43,7 @@ async function start() {
   $("quality").textContent = "";
   showProblem("");
   log({ event: "session", source: "app", receivedAt: now, detail: next.details });
-  log({ event: "status", source: "app", receivedAt: now, detail: navigator.userAgent });
+  log({ event: "status", source: "app", receivedAt: now, detail: `v${VERSION} ${navigator.userAgent}` });
   beginListening();
 }
 
@@ -119,8 +124,10 @@ function tick() {
   if (!session) return;
   const now = Date.now();
   const silent = Math.max(0, Math.floor((now - lastUpdateAt) / 1000));
-  $("silence").textContent = `עדכון אחרון לפני ${silent} שניות`;
-  $("silence").className = silent >= GAP_SECONDS ? "bad" : "";
+  if (!isDark) {
+    $("silence").textContent = `עדכון אחרון לפני ${silent} שניות`;
+    $("silence").className = silent >= GAP_SECONDS ? "bad" : "";
+  }
   if (silent >= loggedGap + GAP_SECONDS) {
     loggedGap = silent;
     log({ event: "gap", source: "app", receivedAt: now, detail: `no delegate update for ${silent} s` });
@@ -203,11 +210,17 @@ const coordinates = (fix) => `${fix.latitude.toFixed(5)}, ${fix.longitude.toFixe
 const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB") + "." + String(Math.floor(ms % 1000)).padStart(3, "0");
 
 function showFix(fix) {
+  if (isDark) return;
   $("position").textContent = coordinates(fix);
   $("quality").textContent = quality(fix);
 }
 
 function showRecord(record) {
+  if (isDark) {
+    undrawnRecords.push(record);
+    if (undrawnRecords.length > ROWS_ON_SCREEN) undrawnRecords.shift();
+    return;
+  }
   const lines = [`${clock(record.receivedAt)}  ${record.event}  ${record.source}`];
   if (record.fix) {
     lines[0] += `  changed: ${record.changed}`;
@@ -224,6 +237,48 @@ function showRecord(record) {
   $("log").prepend(item);
   while ($("log").children.length > ROWS_ON_SCREEN) $("log").lastElementChild.remove();
   $("count").textContent = `(${recordCount} שורות)`;
+}
+
+// ---------- Black screen: recording goes on, nothing is drawn ----------
+
+let lastTapAt = 0;
+let peekTimer = null;
+
+function enterDark() {
+  log({ event: "status", source: "app", receivedAt: Date.now(), detail: "black screen on" });
+  isDark = true;
+  lastTapAt = 0;
+  $("peek").textContent = "";
+  $("black").hidden = false;
+  document.body.classList.add("is-dark");
+}
+
+function exitDark() {
+  isDark = false;
+  clearTimeout(peekTimer);
+  $("black").hidden = true;
+  document.body.classList.remove("is-dark");
+  undrawnRecords.forEach(showRecord);
+  undrawnRecords = [];
+  if (previousFix) showFix(previousFix);
+  tick();
+  log({ event: "status", source: "app", receivedAt: Date.now(), detail: "black screen off" });
+}
+
+/** One tap shows for two seconds that the recording is alive. Two quick taps leave the black screen. */
+function tapDark() {
+  const now = Date.now();
+  if (now - lastTapAt <= DOUBLE_TAP_MS) {
+    exitDark();
+    return;
+  }
+  lastTapAt = now;
+  const lines = [`${recordCount} שורות`, `עדכון אחרון לפני ${Math.max(0, Math.floor((now - lastUpdateAt) / 1000))} שניות`];
+  if (!$("problem").hidden) lines.push($("problem").textContent);
+  if ($("screen").className === "bad") lines.push($("screen").textContent);
+  $("peek").textContent = lines.join("\n");
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(() => { $("peek").textContent = ""; }, PEEK_MS);
 }
 
 // ---------- Saved recordings and export ----------
@@ -291,6 +346,8 @@ async function prepareOffline() {
 let stopArmedUntil = 0;
 $("start").addEventListener("click", start);
 $("manual").addEventListener("click", requestManually);
+$("dark").addEventListener("click", enterDark);
+$("black").addEventListener("click", tapDark);
 $("stop").addEventListener("click", () => {
   if (Date.now() < stopArmedUntil) {
     stopArmedUntil = 0;
@@ -303,6 +360,7 @@ $("stop").addEventListener("click", () => {
   setTimeout(() => { if (Date.now() >= stopArmedUntil) $("stop").textContent = "עצירה"; }, 4100);
 });
 
+$("version").textContent = `גרסה ${VERSION}`;
 prepareOffline();
 try {
   const active = (await allSessions()).find((s) => s.active);
